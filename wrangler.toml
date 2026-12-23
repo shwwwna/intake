@@ -1,0 +1,44 @@
+# One Worker: static pages from public/, plus the API in src/worker.js.
+name = "intake"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*", "/c/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "intake"
+database_id = "942558b2-3cdf-4402-90a8-8ba26c46c211"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "intake-files"
+
+# Ten sign-in attempts a minute per address.
+[[ratelimits]]
+name = "LOGIN"
+namespace_id = "7301"
+simple = { limit = 10, period = 60 }
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
+head_sampling_rate = 0.1
+
+# One app at two addresses: quotes on one, client content on the other.
+[vars]
+QUOTE_ORIGIN = "https://quote.bysnstudio.com"
+CONTENT_ORIGIN = "https://content.bysnstudio.com"
+
+[[routes]]
+pattern = "quote.bysnstudio.com"
+custom_domain = true
+
+[[routes]]
+pattern = "content.bysnstudio.com"
+custom_domain = true
